@@ -12,8 +12,10 @@
 |---|---|
 | [快速开始](./docs/quickstart.md) | 注册、拿 Key、跑通第一次调用 |
 | [官方 MCP](./docs/official-mcp.md) | 端点、鉴权、错误码、限流 |
+| [端到端购物链路](./docs/e2e-shopping-flow.md) | 裸 curl 演示从搜索到支付确认 |
 | [工具参考](./tools/index.md) | 34 个工具的完整参数与返回 |
 | [买家与身份](./docs/guides/identity.md) | `agent_user_ref` 约定 |
+| [自定义 MCP](./docs/guides/custom-mcp.md) | 私有 MCP 与官方 MCP 共存 |
 
 ---
 
