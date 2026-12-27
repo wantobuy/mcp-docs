@@ -1,5 +1,3 @@
-# 端到端购物链路示例
-
 用裸 curl 演示从「搜索商品」到「确认支付」的完整流程。不依赖任何 Agent 框架，看懂这一遍就理解了所有工具的协作方式。
 
 ## 前置
@@ -11,6 +9,22 @@ export USER_REF="user-001"   # 你的买家标识，稳定不变
 ```
 
 所有请求都是对 `$MCP_URL` 的 POST，JSON-RPC 2.0 格式。
+
+### 先握手（必须做一次）
+
+```bash
+# 从响应头拿 session ID
+export SESSION=$(curl -s -D - -o /dev/null -X POST "$MCP_URL" \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H "Authorization: Bearer $MCP_KEY" \
+  -d '{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"e2e-demo","version":"1.0"}}}' \
+  | grep -i 'mcp-session-id' | awk '{print $2}' | tr -d '\r')
+
+echo "Session: $SESSION"
+```
+
+下面每一步的 `curl` 都要带 `-H "mcp-session-id: $SESSION"`，示例中为简洁省略了这一行。
 
 ## 第 1 步：搜索商品
 

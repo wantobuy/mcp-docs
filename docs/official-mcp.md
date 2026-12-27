@@ -1,5 +1,3 @@
-# 官方 MCP：端点、鉴权与错误
-
 官方 MCP 是默认接入方式：注册后拿 Key 和 Endpoint，直接调用，不需要自己实现 MCP Server。
 
 ## 端点

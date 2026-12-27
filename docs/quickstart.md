@@ -1,5 +1,3 @@
-# 快速开始
-
 注册开发者账号，拿到 Key 和 Endpoint，跑通第一次官方 MCP 调用。
 
 ## 1. 注册开发者账号
@@ -41,14 +39,34 @@ Accept: application/json, text/event-stream
 
 ### 方式 A：用 curl 手动握手（无需任何框架）
 
+MCP Streamable HTTP 协议要求**先 initialize 握手拿 session ID**，再调 tools/call：
+
 ```bash
-curl -s -X POST 'https://api.wantobuy.com.cn/mcp/' \
+# 第 1 步：initialize 握手，从响应头拿 mcp-session-id
+SESSION=$(curl -s -D - -o /dev/null -X POST 'https://api.wantobuy.com.cn/mcp/' \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' \
   -H 'Authorization: Bearer sk_xxx' \
   -d '{
     "jsonrpc": "2.0",
     "id": 1,
+    "method": "initialize",
+    "params": {
+      "protocolVersion": "2024-11-05",
+      "capabilities": {},
+      "clientInfo": {"name": "curl-test", "version": "1.0.0"}
+    }
+  }' | grep -i 'mcp-session-id' | awk '{print $2}' | tr -d '\r')
+
+# 第 2 步：tools/call，带上 session ID
+curl -s -X POST 'https://api.wantobuy.com.cn/mcp/' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -H 'Authorization: Bearer sk_xxx' \
+  -H "mcp-session-id: $SESSION" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 2,
     "method": "tools/call",
     "params": {
       "name": "product_search",
@@ -58,6 +76,8 @@ curl -s -X POST 'https://api.wantobuy.com.cn/mcp/' \
 ```
 
 返回的是 JSON 或 SSE 流，解析后即可拿到商品列表。
+
+> 直接跳过 initialize 调 tools/call 会报 `Missing session ID` 错误——这是 MCP 协议的强制要求。
 
 ### 方式 B：在 Cursor / VS Code / Claude Desktop 里配置
 
